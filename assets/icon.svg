@@ -1,0 +1,38 @@
+<!-- Simple SVG icon that can be converted to ICO -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Background gradient -->
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#667eea"/>
+      <stop offset="100%" style="stop-color:#764ba2"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="256" height="256" rx="32" fill="url(#bg)"/>
+  
+  <!-- Book icon -->
+  <g transform="translate(64, 64)">
+    <!-- Book cover -->
+    <rect x="0" y="16" width="96" height="112" rx="8" fill="white" opacity="0.9"/>
+    <rect x="8" y="24" width="80" height="96" rx="4" fill="#667eea"/>
+    
+    <!-- Pages -->
+    <rect x="16" y="32" width="64" height="4" fill="white" opacity="0.8"/>
+    <rect x="16" y="44" width="48" height="4" fill="white" opacity="0.8"/>
+    <rect x="16" y="56" width="56" height="4" fill="white" opacity="0.8"/>
+    <rect x="16" y="68" width="40" height="4" fill="white" opacity="0.8"/>
+    <rect x="16" y="80" width="52" height="4" fill="white" opacity="0.8"/>
+    
+    <!-- Bookmark -->
+    <rect x="72" y="24" width="8" height="32" fill="#ffd43b"/>
+    <polygon points="72,56 76,60 80,56 80,24 72,24" fill="#ffd43b"/>
+  </g>
+  
+  <!-- Checkmark overlay -->
+  <g transform="translate(160, 160)">
+    <circle r="32" fill="white" opacity="0.9"/>
+    <circle r="28" fill="#51cf66"/>
+    <polyline points="12,0 0,12 -12,0" stroke="white" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

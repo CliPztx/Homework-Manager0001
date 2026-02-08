@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Will you be my Valentine?</title>
+  <style>
+/* Valentine page styles */
+html,body{height:100%;}
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background: radial-gradient(circle at 30% 20%, #fff7fb 0%, #ffdce6 30%, #ff9fb9 60%, #7f1d3a 100%);
+  font-family: 'Segoe UI', Roboto, system-ui, -apple-system, 'Helvetica Neue', Arial;
+  overflow:hidden;
+}
+.scene{ text-align:center; color:#fff; padding:36px }
+.message{ font-size:3.2rem; margin:0 0 22px; letter-spacing:1px; text-shadow:0 8px 30px rgba(0,0,0,0.28); }
+.rose-wrap{ display:flex; justify-content:center; align-items:center; }
+#rose{ overflow:visible; width:260px; height:auto; }
+
+/* stem grows upward - scale the whole stem group from the bottom */
+#stem{ transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); animation: growStem 700ms ease-out forwards 300ms; }
+@keyframes growStem{ to{ transform: scaleY(1); } }
+
+/* (miniRose removed) */
+
+/* leaves appear */
+#leaves{ opacity:0; transform-origin:center; transform: translateY(8px) scale(0.8); transition:opacity 420ms ease, transform 520ms ease; }
+
+/* petals bloom - use CSS variables to preserve rotation while animating scale */
+.petal{
+  transform-box: fill-box;
+  transform-origin:center;
+  transform: rotate(var(--r,0)) scale(var(--s,0));
+  opacity:0;
+  transition: transform 520ms cubic-bezier(.2,.9,.25,1), opacity 300ms;
+  transform-origin: 50% 50%;
+}
+.p1{ transition-delay: 420ms; }
+.p2{ transition-delay: 520ms; }
+.p3{ transition-delay: 620ms; }
+.p4{ transition-delay: 720ms; }
+.p5{ transition-delay: 820ms; }
+.p6{ transition-delay: 920ms; }
+.p7{ transition-delay: 980ms; }
+.p8{ transition-delay: 1040ms; }
+.petal.bloom{ --s:1; opacity:1; }
+
+/* center bud scales separately */
+.bud{ transform-box: fill-box; transform-origin:center; transform: scale(0); transition: transform 420ms ease-out; }
+.bud.bloom{ transform: scale(1); }
+
+.choice-btn{ margin:0 8px; padding:10px 16px; background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.06)); border:1px solid rgba(255,255,255,0.22); color:#fff; border-radius:10px; cursor:pointer; font-size:1rem; }
+.choice-btn:active{ transform: translateY(1px); }
+.choice-btn[disabled]{ opacity:0.5; cursor:default; }
+
+/* wilt (no) styles */
+.petal.wilt{ transform: rotate(calc(var(--r,0) + 10deg)) scale(0.18) translateY(28px); opacity:0; transition: transform 720ms ease-in, opacity 520ms ease-in; }
+.bud.wilt{ transform: scale(0); opacity:0; transition: transform 520ms ease-in, opacity 420ms; }
+#stem.dead path{ stroke:#5b2b1a !important; stroke-opacity:0.85; transition: stroke 520ms ease; }
+#leaves.dead{ opacity:0 !important; transform: translateY(18px) scale(0.8) !important; }
+
+/* small floating hearts background */
+.heart{ position:fixed; width:20px; height:20px; background:transparent; pointer-events:none; left:50%; top:50%; transform:translate(-50%,-50%); }
+.heart svg{ filter: drop-shadow(0 6px 18px rgba(0,0,0,0.18)); }
+
+@media (max-width:480px){ .message{ font-size:2rem } #rose{ width:200px } }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <h1 class="message">Will you be my Valentine Roso?</h1>
+
+    <div class="rose-wrap" aria-hidden="true">
+      <svg id="rose" width="300" height="360" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="1.2" result="b"/>
+            <feBlend in="SourceGraphic" in2="b" />
+          </filter>
+
+          <radialGradient id="petalGrad" cx="30%" cy="20%" r="80%">
+            <stop offset="0%" stop-color="#ffd3e3" stop-opacity="1" />
+            <stop offset="50%" stop-color="#ff6080" stop-opacity="1" />
+            <stop offset="100%" stop-color="#d92a55" stop-opacity="1" />
+          </radialGradient>
+
+          <radialGradient id="centerGrad" cx="50%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#fff1f6" />
+            <stop offset="50%" stop-color="#ff9fb9" />
+            <stop offset="100%" stop-color="#ff476e" />
+          </radialGradient>
+        </defs>
+
+        <!-- curved stem group: scaleY animation will grow this up from the bottom -->
+        <g id="stem" style="transform-box:fill-box; transform-origin:50% 100%;">
+          <path d="M100 300 C96 240 104 200 100 150" id="stemPath" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round" />
+          <circle cx="100" cy="150" r="2.4" fill="#000" />
+        </g>
+
+        <!-- leaves attached to the stem (positioned relative to page coordinates) -->
+        <g id="leaves" fill="#2f6f44" style="opacity:0; transform: translateY(8px) scale(0.9); transform-box:fill-box; transform-origin:50% 50%;">
+          <path d="M76 210 C56 200 54 180 78 174 C86 172 88 180 80 188" />
+          <path d="M124 230 C144 220 154 200 132 190 C124 186 118 194 126 202" />
+        </g>
+
+        <!-- initial mini rose removed; page now shows the stem and waits for user choice -->
+
+        <!-- petal paths arranged around the stem top. transform translate aligns petals to stem top -->
+        <g id="petals" transform="translate(100,150)" filter="url(#soft)">
+          <!-- base petal shape centered at 0,0 pointing upward -->
+          <path class="petal p1" d="M0,-10 C-18,-34 -48,-26 -40,4 C-20,34 20,34 40,4 C48,-26 18,-34 0,-10 Z" fill="url(#petalGrad)" stroke="#7a002a" stroke-opacity="0.18" stroke-width="0.6" stroke-linejoin="round" style="--r:0deg;" />
+          <path class="petal p2" d="M0,-10 C-18,-34 -48,-26 -40,4 C-20,34 20,34 40,4 C48,-26 18,-34 0,-10 Z" fill="url(#petalGrad)" stroke="#7a002a" stroke-opacity="0.18" stroke-width="0.6" stroke-linejoin="round" style="--r:30deg;" />
+          <path class="petal p3" d="M0,-10 C-18,-34 -48,-26 -40,4 C-20,34 20,34 40,4 C48,-26 18,-34 0,-10 Z" fill="url(#petalGrad)" stroke="#7a002a" stroke-opacity="0.18" stroke-width="0.6" stroke-linejoin="round" style="--r:-30deg;" />
+          <path class="petal p4" d="M0,-8 C-12,-28 -32,-22 -28,6 C-12,28 12,28 28,6 C32,-22 12,-28 0,-8 Z" fill="url(#petalGrad)" stroke="#7a002a" stroke-opacity="0.18" stroke-width="0.5" stroke-linejoin="round" style="--r:60deg;" />
+          <path class="petal p5" d="M0,-8 C-12,-28 -32,-22 -28,6 C-12,28 12,28 28,6 C32,-22 12,-28 0,-8 Z" fill="url(#petalGrad)" stroke="#7a002a" stroke-opacity="0.18" stroke-width="0.5" stroke-linejoin="round" style="--r:-60deg;" />
+          <path class="petal p6" d="M0,-6 C-8,-18 -22,-14 -20,4 C-8,20 8,20 20,4 C22,-14 8,-18 0,-6 Z" fill="url(#petalGrad)" stroke="#7a002a" stroke-opacity="0.14" stroke-width="0.45" stroke-linejoin="round" style="--r:110deg;" />
+          <path class="petal p7" d="M0,-6 C-8,-18 -22,-14 -20,4 C-8,20 8,20 20,4 C22,-14 8,-18 0,-6 Z" fill="url(#petalGrad)" stroke="#7a002a" stroke-opacity="0.14" stroke-width="0.45" stroke-linejoin="round" style="--r:-110deg;" />
+          <!-- inner swirled petal for realism -->
+          <path class="petal p8" d="M0,-4 C-6,-12 -14,-8 -12,2 C-6,12 6,12 12,2 C14,-8 6,-12 0,-4 Z" fill="url(#centerGrad)" style="--r:0deg;" />
+          <!-- central bud highlight -->
+          <circle id="centerBud" class="bud" cx="0" cy="0" r="6" fill="#ffd9e6" opacity="0.95" />
+        </g>
+      </svg>
+    </div>
+
+    <div id="choice" style="margin-top:18px;">
+      <button id="yes" class="choice-btn">Yes</button>
+      <button id="no" class="choice-btn">No</button>
+    </div>
+  </div>
+
+  <script>
+// Simple bloom / wilt control for the SVG rose (manual choice only)
+(function(){
+  const yesBtn = document.getElementById('yes');
+  const noBtn = document.getElementById('no');
+  const petals = document.querySelectorAll('.petal');
+  const bud = document.getElementById('centerBud');
+  const leaves = document.getElementById('leaves');
+  const stem = document.getElementById('stem');
+
+  let state = 'initial'; // 'initial' | 'bloomed' | 'dead'
+
+  function finalizeChoice() {
+    if (yesBtn) yesBtn.disabled = true;
+    if (noBtn) noBtn.disabled = true;
+  }
+
+  function doBloom() {
+    if (state !== 'initial') return;
+    state = 'blooming';
+    /* no mini rose to hide; bloom the main petals */
+    // small delay to let mini shrink
+    setTimeout(() => {
+      petals.forEach((p,i)=> setTimeout(()=> p.classList.add('bloom'), i*60));
+      if (bud) setTimeout(()=> bud.classList.add('bloom'), 220);
+      if (leaves) { leaves.style.opacity = 1; leaves.style.transform = 'translateY(0) scale(1)'; }
+      if (stem) stem.classList.remove('dead');
+      state = 'bloomed';
+      finalizeChoice();
+      if (yesBtn) yesBtn.textContent = 'Yes — Yay ❤️';
+    }, 280);
+  }
+
+  function wiltInitial() {
+    if (state !== 'initial') return;
+    state = 'dead';
+    // initial rose is not present; mark stem/leaves dead
+    if (stem) stem.classList.add('dead');
+    if (leaves) leaves.classList.add('dead');
+    finalizeChoice();
+    if (noBtn) noBtn.textContent = 'No - U hate me 💧';
+  }
+
+  function wiltBloomed() {
+    if (state !== 'bloomed') return;
+    state = 'dead';
+    petals.forEach((p,i)=> setTimeout(()=> p.classList.add('wilt'), i*60));
+    if (bud) bud.classList.add('wilt');
+    if (leaves) leaves.classList.add('dead');
+    if (stem) stem.classList.add('dead');
+    finalizeChoice();
+    if (noBtn) noBtn.textContent = 'No - U hate me 💧';
+  }
+  // create a temporary rose that blooms then wilts and is removed
+  function spawnTransientRose() {
+    const svg = document.getElementById('rose');
+    if (!svg) return;
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('transform','translate(100,150)');
+    g.setAttribute('class','tempRose');
+    // use a few small petal paths and a bud (reuse petal path shapes)
+    g.innerHTML = `
+      <path class="petal p1" d="M0,-8 C-12,-26 -36,-22 -32,4 C-12,28 12,28 32,4 C36,-22 12,-26 0,-8 Z" fill="url(#petalGrad)" stroke="#7a002a" stroke-opacity="0.12" stroke-width="0.5" />
+      <path class="petal p2" d="M0,-8 C-12,-26 -36,-22 -32,4 C-12,28 12,28 32,4 C36,-22 12,-26 0,-8 Z" fill="url(#petalGrad)" stroke="#7a002a" stroke-opacity="0.12" stroke-width="0.5" style="--r:28deg;" />
+      <path class="petal p3" d="M0,-8 C-12,-26 -36,-22 -32,4 C-12,28 12,28 32,4 C36,-22 12,-26 0,-8 Z" fill="url(#petalGrad)" stroke="#7a002a" stroke-opacity="0.12" stroke-width="0.5" style="--r:-28deg;" />
+      <circle class="bud" cx="0" cy="0" r="4" fill="#ffd9e6" opacity="0.95" />
+    `;
+    svg.appendChild(g);
+
+    // bloom the transient rose, then wilt and remove
+    setTimeout(()=>{
+      g.querySelectorAll('.petal').forEach((p,i)=> setTimeout(()=> p.classList.add('bloom'), i*50));
+      const tbud = g.querySelector('.bud'); if (tbud) tbud.classList.add('bloom');
+    }, 40);
+
+    // wilt after a short display
+    setTimeout(()=>{
+      g.querySelectorAll('.petal').forEach((p,i)=> setTimeout(()=> p.classList.add('wilt'), i*60));
+      const tbud = g.querySelector('.bud'); if (tbud) tbud.classList.add('wilt');
+    }, 1100);
+
+    // cleanup
+    setTimeout(()=>{ try{ g.remove(); }catch(e){} }, 2200);
+  }
+
+  if (yesBtn) yesBtn.addEventListener('click', doBloom);
+  if (noBtn) noBtn.addEventListener('click', ()=>{
+    if (state === 'initial') {
+      // when user says No initially: show a rose, then let that rose die
+      spawnTransientRose();
+      finalizeChoice();
+      state = 'dead';
+      if (noBtn) noBtn.textContent = 'No - U hate me 💧';
+    } else if (state === 'bloomed') {
+      wiltBloomed();
+    }
+  });
+})();
+  </script>
+</body>
+</html>
